@@ -1,6 +1,6 @@
 
 test_that("get_bbs_table_works", {
-
+    message("checking get_bbs_table_works")
     if(exists("info", envir = .bbs_cache)) rm("info", envir = .bbs_cache)
     
     expect_false(exists("info", envir = .bbs_cache))
@@ -13,6 +13,7 @@ test_that("get_bbs_table_works", {
 })
 
 test_that("get_all_bbs_tables_work", {
+    message("checking get_all_bbs_table_works")
 
     if(exists("info", envir = .bbs_cache)) rm("info", envir = .bbs_cache)
     if(exists("propagation_status", envir = .bbs_cache)) rm("propagation_status", envir = .bbs_cache)
@@ -43,7 +44,8 @@ test_that("get_all_bbs_tables_work", {
 })
 
 test_that("remote_connections_available",{
-
+    message("checking remote bbs connections")
+    skip_if_offline()
     remote_url_base <- "https://mghp.osn.xsede.org/bir190004-bucket01/BiocBuildReports/"
     
     url_exists <- function(url) {
@@ -71,6 +73,7 @@ test_that("remote_connections_available",{
 })
 
 test_that("registry source works", {
+    message("checking remote registry")
     skip_if_offline()
     info <- get_bbs_table("info", source = "registry")
     expect_true(exists("registry:info", envir = .bbs_cache))
