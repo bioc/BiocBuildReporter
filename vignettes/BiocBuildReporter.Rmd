@@ -188,9 +188,11 @@ locally and use a cached version of the files for analysis. To read remotely,
 calls to `get_bbs_table` or `get_all_bbs_tables` should be altered to use the
 argument `useLocal=FALSE`. For the registry, this reads the history file from
 the registry API and rebuilds its tables rather than using the saved copies.
+The examples below read only the small BBS `info` table so the vignette does
+not rebuild the registry tables.
 
 ```{r, read_remote}
-info <- get_bbs_table("info", useLocal=FALSE)
+info <- get_bbs_table("info", useLocal=FALSE, source="bbs")
 ```
 
 Both sources are updated daily, meaning cached data can get out of date
@@ -198,7 +200,7 @@ quickly. If using locally cached data, you can update/re-download the files
 using the argument `updateLocal=TRUE`. The default is not to update.
 
 ```{r, updateTables}
-info <- get_bbs_table("info", useLocal=TRUE, updateLocal=TRUE)
+info <- get_bbs_table("info", useLocal=TRUE, updateLocal=TRUE, source="bbs")
 ```
 
 ## Bioconductor Registry Build Results
@@ -650,15 +652,9 @@ Analyze build patterns over time:
 
 ```{r, temporal_analysis}
 # Analyze build patterns over time
-build_summary <- build_summary |>
-  mutate(
-    date = as.Date(startedat),
-    month = format(startedat, "%Y-%m")
-  )
-
 # Build activity by month
 monthly_builds <- build_summary |>
-  count(month) |>
+  count(month = format(startedat, "%Y-%m")) |>
   mutate(month_date = as.Date(paste0(month, "-01")))
 
 ggplot(monthly_builds, aes(x = month_date, y = n)) +
@@ -674,7 +670,7 @@ ggplot(monthly_builds, aes(x = month_date, y = n)) +
 
 # Error rate over time
 monthly_errors <- build_summary |>
-  group_by(month) |>
+  group_by(month = format(startedat, "%Y-%m")) |>
   summarise(
     total = n(),
     errors = sum(status %in% c("ERROR", "TIMEOUT")),

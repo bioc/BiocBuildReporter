@@ -105,6 +105,27 @@ get_bbs_table <- function(tblname=c("build_summary", "info",
     .readTable(tblname, useLocal, updateLocal)
 }
 
+## Read a parquet file into a tibble one row group at a time, converting each
+## to plain R vectors. arrow::read_parquet() on the whole file keeps the full
+## Arrow table alive behind the data.frame (ALTREP), which for the BBS
+## build_summary (16M rows) is ~3.6 GB on top of the R copy and a peak near
+## 7 GB; this way each Arrow row group is freed once converted (peak ~3.8 GB).
+.readParquet <- function(src){
+    old <- options(arrow.use_altrep = FALSE)
+    on.exit(options(old))
+    byGroup <- inherits(src, "RandomAccessFile") ||
+        (is.character(src) && length(src) == 1L && file.exists(src))
+    if (!byGroup)
+        return(arrow::read_parquet(src))
+    reader <- arrow::ParquetFileReader$create(src)
+    parts <- lapply(seq_len(reader$num_row_groups) - 1L,
+                    function(i) reader$ReadRowGroup(i)$to_data_frame())
+    rm(reader)
+    if (length(parts) == 0L)
+        return(arrow::read_parquet(src))
+    dplyr::as_tibble(dplyr::bind_rows(parts))
+}
+
 ## read a parquet file (session cache, then BiocFileCache, then remote);
 ## shared by the BBS tables and get_bioc_history()
 .readTable <- function(tblname, useLocal, updateLocal){
@@ -118,7 +139,7 @@ get_bbs_table <- function(tblname=c("build_summary", "info",
     
     tbl <-
         tryCatch(
-            arrow::read_parquet(url),
+            .readParquet(url),
             error = function(e){
                 warning(
                     sprintf("Could not read '%s' from location (%s)",

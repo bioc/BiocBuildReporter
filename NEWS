@@ -26,6 +26,17 @@ NEW FEATURES
     o Vignette: registry examples now run; new sections on package build
     history across sources and on matching package versions to git commits.
 
+BUG FIX
+
+    o 1.3.4 Lower memory use when reading the parquet tables. They are now
+    read one row group at a time into plain R vectors, so the Arrow copy is
+    freed instead of being kept behind the data.frame; reading the BBS
+    build_summary peaks at about 3.8 GB instead of about 7 GB. This fixes
+    the out-of-memory kill of R CMD check on r-universe's 12 GB Linux check
+    containers (test suite peak 13.0 -> 8.7 GB, vignette 15.1 -> 8.4 GB).
+    The test cache refresh now only re-downloads the files, and the
+    vignette avoids extra full-size copies of build_summary.
+
 CHANGES IN VERSION 1.2.0
 -------------------------
 

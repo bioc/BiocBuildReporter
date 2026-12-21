@@ -13,10 +13,10 @@ local({
       if (numFiles < length(tbls) || any(is.na(age) | age > maxAge)) {
           message("Refreshing cached BiocBuildReporter tables (older than ",
                   maxAge, " days)")
-          suppressMessages({
-              get_all_bbs_tables(updateLocal = TRUE, source = "bbs")
-              get_bioc_history(updateLocal = TRUE)
-          })
+          ## re-download the files only; the tests read them when needed,
+          ## so the large BBS build_summary is not loaded here as well
+          for (tbl in tbls)
+              suppressMessages(.getUrl(tbl, useLocal = TRUE, updateLocal = TRUE))
       }
   })
 
