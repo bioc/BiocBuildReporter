@@ -144,8 +144,8 @@ registry_tables <- c(package_changes = paste0(registry_api_base,
         return(NULL)
     message("Reading saved registry build_summary and info tables")
     tryCatch(
-        list(build_summary = arrow::read_parquet(files$build_summary),
-             info = arrow::read_parquet(files$info)),
+        list(build_summary = .readParquet(files$build_summary),
+             info = .readParquet(files$info)),
         error = function(e) NULL)
 }
 
