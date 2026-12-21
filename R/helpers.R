@@ -7,7 +7,7 @@ remote_url_base <- "https://mghp.osn.xsede.org/bir190004-bucket01/BiocBuildRepor
 ## The package history file is read from the API and reshaped in R into the BBS
 ## table shape, following the registry's scripts/bbs_views.sql.
 ## NOTE: the registry documents that this hostname will change; update here.
-registry_api_base <- "https://bioc-registry.seandavi.workers.dev/"
+registry_api_base <- "https://registry.bioconductor.org/"
 
 ## tables that are not read from the BBS bucket: name -> remote url
 registry_tables <- c(package_changes = paste0(registry_api_base,

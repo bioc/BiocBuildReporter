@@ -37,6 +37,10 @@ BUG FIX
     The test cache refresh now only re-downloads the files, and the
     vignette avoids extra full-size copies of build_summary.
 
+UPDATE
+
+    o 1.3.5 Update base url to secure and officially registered site
+    
 CHANGES IN VERSION 1.2.0
 -------------------------
 
